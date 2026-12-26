@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>For you ♥</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#fff8f3; --blush:#f8dcd6; --rose:#d9576b; --rose-dark:#b23a50;
+    --wine:#5e2333; --gold:#c9a36a; --ink:#3d2a2f; --muted:#8a6f74;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:var(--cream);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:500;color:var(--wine)}
+  .hand{font-family:Caveat,cursive}
+  button{font:inherit;cursor:pointer;border:0}
+
+  /* floating hearts background */
+  #hearts{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  #hearts span{position:absolute;bottom:-40px;color:var(--rose);opacity:.0;animation:floatUp linear infinite}
+  @keyframes floatUp{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.35}90%{opacity:.25}100%{transform:translateY(-110vh) rotate(25deg);opacity:0}}
+
+  /* ---------- lock screen ---------- */
+  #lock{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:24px;
+    background:radial-gradient(circle at 30% 20%,#ffe9e4 0,transparent 55%),radial-gradient(circle at 80% 90%,#f6cfd6 0,transparent 50%),var(--cream);
+    transition:opacity .9s ease, visibility .9s}
+  #lock.gone{opacity:0;visibility:hidden}
+  .lock-card{position:relative;z-index:1;text-align:center;max-width:380px;width:100%}
+  .envelope{font-size:72px;display:inline-block;animation:bob 3s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-8px) rotate(-3deg)}}
+  .lock-card h1{font-size:30px;margin:14px 0 6px}
+  .lock-card p.sub{color:var(--muted);margin-bottom:26px}
+  .pw{display:flex;gap:8px;background:#fff;padding:6px;border-radius:999px;box-shadow:0 10px 30px rgba(94,35,51,.12)}
+  .pw input{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:12px 16px;font:inherit;font-size:16px;color:var(--ink)}
+  .pw button{background:var(--rose);color:#fff;padding:12px 22px;border-radius:999px;font-weight:600;transition:background .2s}
+  .pw button:hover{background:var(--rose-dark)}
+  .pw button:disabled{opacity:.6}
+  .hint{margin-top:16px;font-size:22px;color:var(--rose-dark)}
+  .remember{margin-top:14px;font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center;justify-content:center}
+  .err{height:22px;margin-top:10px;color:var(--rose-dark);font-size:14px}
+  .shake{animation:shake .45s}
+  @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+
+  /* ---------- main ---------- */
+  main{position:relative;z-index:1}
+  section{padding:90px 22px;max-width:1100px;margin:0 auto}
+  .reveal{opacity:0;transform:translateY(30px);transition:opacity 1s ease,transform 1s ease}
+  .reveal.in{opacity:1;transform:none}
+  .eyebrow{text-transform:uppercase;letter-spacing:.25em;font-size:12px;color:var(--gold);font-weight:600;text-align:center}
+  .title{text-align:center;font-size:clamp(30px,5vw,44px);margin:10px 0 40px}
+
+  .hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-top:40px}
+  .hero .eyebrow{margin-bottom:18px}
+  .hero h1{font-size:clamp(44px,9vw,92px);line-height:1.05}
+  .hero h1 em{color:var(--rose);font-style:italic}
+  .hero .name{font-size:clamp(40px,7vw,64px);color:var(--rose-dark);margin-top:8px}
+  .hero .opening{max-width:560px;color:var(--muted);font-size:18px;margin-top:18px;line-height:1.6}
+  .counter{display:flex;gap:12px;margin-top:40px;flex-wrap:wrap;justify-content:center}
+  .counter div{background:#fff;border-radius:18px;padding:16px 10px;min-width:82px;box-shadow:0 8px 24px rgba(94,35,51,.08)}
+  .counter b{display:block;font-family:"Playfair Display",serif;font-size:32px;color:var(--wine)}
+  .counter small{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .since{margin-top:14px;font-size:24px;color:var(--rose-dark)}
+  .scroll-cue{margin-top:56px;color:var(--muted);font-size:14px;animation:bob 2.4s ease-in-out infinite}
+
+  /* gallery – polaroids */
+  .gallery{columns:3 260px;column-gap:26px}
+  .polaroid{break-inside:avoid;background:#fff;padding:12px 12px 8px;margin:0 0 30px;box-shadow:0 12px 30px rgba(94,35,51,.13);
+    border-radius:4px;cursor:zoom-in;transition:transform .35s ease, box-shadow .35s}
+  .polaroid:hover{transform:rotate(0) scale(1.03)!important;box-shadow:0 18px 40px rgba(94,35,51,.2);z-index:2;position:relative}
+  .polaroid .ph{background:linear-gradient(110deg,#f6e6e2 30%,#fbf1ee 50%,#f6e6e2 70%);background-size:200% 100%;animation:shimmer 1.4s infinite;aspect-ratio:4/5;border-radius:2px}
+  .polaroid img{display:block;width:100%;height:auto;border-radius:2px}
+  .polaroid figcaption{font-family:Caveat,cursive;font-size:23px;color:var(--ink);text-align:center;padding:8px 4px 2px;line-height:1.15}
+  @keyframes shimmer{to{background-position:-200% 0}}
+
+  /* lightbox */
+  #lb{position:fixed;inset:0;z-index:20;background:rgba(40,16,24,.92);display:none;align-items:center;justify-content:center;flex-direction:column;padding:20px}
+  #lb.open{display:flex}
+  #lb img{max-width:100%;max-height:78vh;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  #lb .cap{color:#fff;font-family:Caveat,cursive;font-size:28px;margin-top:14px;text-align:center}
+  #lb button{position:absolute;background:rgba(255,255,255,.12);color:#fff;width:48px;height:48px;border-radius:50%;font-size:22px}
+  #lb .x{top:18px;right:18px} #lb .prev{left:14px;top:50%} #lb .next{right:14px;top:50%}
+
+  /* letter */
+  .letter{max-width:680px;margin:0 auto;background:#fffdf9;padding:48px 40px;border-radius:6px;position:relative;
+    box-shadow:0 20px 50px rgba(94,35,51,.12);border-top:4px solid var(--blush)}
+  .letter::before{content:"💌";position:absolute;top:-26px;left:50%;transform:translateX(-50%);font-size:44px}
+  .letter p{font-family:Caveat,cursive;font-size:26px;line-height:1.45;color:#4a2f36;margin-bottom:22px}
+  .letter p:last-of-type{margin-bottom:0}
+  .letter .sign{text-align:right;font-family:Caveat,cursive;font-size:30px;color:var(--rose-dark);margin-top:30px}
+
+  /* reasons jar */
+  .jar{max-width:560px;margin:0 auto;text-align:center}
+  .reason-card{min-height:190px;display:grid;place-items:center;background:#fff;border-radius:24px;padding:34px 28px;
+    box-shadow:0 14px 40px rgba(94,35,51,.1);font-family:"Playfair Display",serif;font-style:italic;font-size:clamp(22px,3.6vw,28px);color:var(--wine);line-height:1.4}
+  .reason-card.pop{animation:pop .5s ease}
+  @keyframes pop{0%{transform:scale(.9);opacity:.3}60%{transform:scale(1.03)}100%{transform:scale(1);opacity:1}}
+  .reason-num{margin:18px 0 22px;color:var(--muted);font-size:14px}
+  .btn{background:var(--rose);color:#fff;padding:15px 30px;border-radius:999px;font-weight:600;font-size:16px;box-shadow:0 10px 26px rgba(217,87,107,.35);transition:transform .2s, background .2s}
+  .btn:hover{background:var(--rose-dark);transform:translateY(-2px)}
+
+  /* finale */
+  .finale{text-align:center;min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .finale .big{font-size:clamp(40px,8vw,80px);line-height:1.1;margin-top:30px;opacity:0;transform:scale(.8);transition:all 1.2s cubic-bezier(.2,.8,.2,1)}
+  .finale .big.show{opacity:1;transform:none}
+  .finale .after{font-size:30px;color:var(--rose-dark);margin-top:16px;opacity:0;transition:opacity 1.5s ease .8s}
+  .finale .after.show{opacity:1}
+  .burst{position:fixed;z-index:30;pointer-events:none;font-size:24px}
+  footer{text-align:center;color:var(--muted);padding:30px 20px 50px;font-size:14px}
+
+  #music{position:fixed;right:18px;bottom:18px;z-index:15;width:50px;height:50px;border-radius:50%;background:#fff;color:var(--rose);
+    font-size:22px;box-shadow:0 8px 24px rgba(94,35,51,.2);display:none}
+  #music.on{animation:spin 6s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  @media (max-width:600px){
+    section{padding:70px 18px}
+    .letter{padding:40px 22px}
+    .letter p{font-size:23px}
+    .gallery{columns:2 140px;column-gap:16px;padding:0 6px}
+    .polaroid{padding:8px 8px 4px;margin-bottom:16px}
+    .polaroid figcaption{font-size:19px}
+    .counter div{min-width:70px;padding:12px 6px}
+    .counter b{font-size:26px}
+  }
+  /* ---------- character cameos ---------- */
+  [hidden]{display:none!important}
+  .cameo{position:fixed;z-index:25;pointer-events:none;left:0;top:0;will-change:transform}
+  /* pony gif: show only the top part, hiding the shadow underneath her */
+  #pony{width:150px;aspect-ratio:545/660;overflow:hidden;top:10vh;transform:translateX(-260px)}
+  #pony img{display:block;width:100%}
+  .trail{position:fixed;z-index:24;pointer-events:none;width:34px;height:24px;border-radius:8px;
+    background:linear-gradient(#ee4035 0 16.6%,#f37736 0 33.3%,#fdf498 0 50%,#7bc043 0 66.6%,#0392cf 0 83.3%,#8e44ad 0)}
+  #walkers{top:auto;bottom:4px;width:250px;aspect-ratio:400/200;overflow:hidden;transform:translateX(-320px)}
+  #walkers img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;
+    transform-origin:50% 100%;animation:waddle .42s ease-in-out infinite alternate}
+  @keyframes waddle{from{transform:rotate(-4deg) translateY(0)}to{transform:rotate(4deg) translateY(-6px)}}
+  #fugly{width:150px;left:auto;right:0;top:40vh;transform:translateX(170px)}
+  #fugly img{display:block;width:100%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.2))}
+  @media (max-width:600px){#pony{width:115px}#walkers{width:190px}#fugly{width:115px}}
+
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="hearts"></div>
+
+<!-- Lock screen: nothing personal is visible until the right password decrypts it -->
+<div id="lock">
+  <form class="lock-card" id="lockForm" autocomplete="off">
+    <div class="envelope">💌</div>
+    <h1>Something just for you</h1>
+    <p class="sub">Only you can open this one.</p>
+    <div class="pw" id="pwBox">
+      <input id="pw" type="password" placeholder="The secret word…" aria-label="Password" autofocus>
+      <button id="openBtn" type="submit">Open</button>
+    </div>
+    <div class="hint hand" id="hint"></div>
+    <label class="remember"><input type="checkbox" id="remember" checked> Remember me on this device</label>
+    <div class="err" id="err"></div>
+  </form>
+</div>
+
+<main id="app" hidden>
+  <section class="hero">
+    <div class="eyebrow reveal" id="heroEyebrow"></div>
+    <h1 class="reveal" id="headline"></h1>
+    <div class="name hand reveal" id="herName"></div>
+    <p class="opening reveal" id="opening"></p>
+    <div class="counter reveal" id="counter">
+      <div><b id="cD">0</b><small>days</small></div>
+      <div><b id="cH">0</b><small>hours</small></div>
+      <div><b id="cM">0</b><small>minutes</small></div>
+      <div><b id="cS">0</b><small>seconds</small></div>
+    </div>
+    <div class="since hand reveal" id="since"></div>
+    <div class="scroll-cue">scroll down ↓</div>
+  </section>
+
+  <section id="photosSection">
+    <div class="eyebrow reveal">Us</div>
+    <h2 class="title reveal" id="galleryTitle"></h2>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section id="letterSection">
+    <div class="eyebrow reveal">A letter</div>
+    <h2 class="title reveal" id="letterTitle"></h2>
+    <div class="letter reveal" id="letter"></div>
+  </section>
+
+  <section id="reasonsSection">
+    <div class="eyebrow reveal">The jar</div>
+    <h2 class="title reveal" id="reasonsTitle"></h2>
+    <div class="jar reveal">
+      <div class="reason-card" id="reason">Tap the button ♥</div>
+      <div class="reason-num" id="reasonNum"></div>
+      <button class="btn" id="reasonBtn">Pull out a reason</button>
+    </div>
+  </section>
+
+  <section class="finale" id="finale">
+    <div class="eyebrow reveal">And finally…</div>
+    <button class="btn reveal" id="finalBtn" style="margin-top:22px">One more thing ♥</button>
+    <h1 class="big" id="finalBig"></h1>
+    <div class="after hand" id="finalAfter"></div>
+  </section>
+
+  <footer id="footer"></footer>
+</main>
+
+<div id="lb" role="dialog" aria-modal="true">
+  <button class="x" aria-label="Close">✕</button>
+  <button class="prev" aria-label="Previous">‹</button>
+  <img alt="">
+  <div class="cap"></div>
+  <button class="next" aria-label="Next">›</button>
+</div>
+<button id="music" aria-label="Play or pause our song">♫</button>
+
+<!-- ===== cameos: rainbow pony, the three little friends, and Fugly ===== -->
+<div class="cameo" id="pony" hidden><img src="img/pony.gif" alt=""></div>
+<div class="cameo" id="walkers" hidden><img src="img/friends.webp" alt=""></div>
+<div class="cameo" id="fugly" hidden><img src="img/fugly.png" alt=""></div>
+
+<script>
+/* When each little friend shows up:
+   - rainbow pony: flies across a few seconds after she unlocks, and again at the finale
+   - the three little friends: walk along the bottom when she reaches the photos
+   - Fugly: peeks in from the side for 2 seconds when she reaches the reasons jar */
+window.startCameos = function () {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const el = id => document.getElementById(id);
+
+  function flyPony() {
+    const p = el('pony'); p.hidden = false;
+    const W = innerWidth, w = p.offsetWidth, H = innerHeight;
+    const y0 = H * (0.08 + Math.random() * 0.2);
+    const frames = [];
+    for (let k = 0; k <= 10; k++) {
+      const t = k / 10;
+      frames.push({ transform: `translate(${-w - 60 + t * (W + 2 * w + 120)}px, ${y0 + Math.sin(t * Math.PI * 2) * 40 - p.offsetTop}px) rotate(${-22 + Math.cos(t * Math.PI * 2) * -8}deg)` });
+    }
+    const anim = p.animate(frames, { duration: 4200, easing: 'linear' });
+    const trail = setInterval(() => {
+      const r = p.getBoundingClientRect();
+      const s = document.createElement('div'); s.className = 'trail';
+      s.style.left = (r.left + r.width * 0.02) + 'px'; s.style.top = (r.top + r.height * 0.38) + 'px';
+      document.body.appendChild(s);
+      s.animate([{ opacity: .9, transform: 'scaleX(1)' }, { opacity: 0, transform: 'scaleX(1.6) translateY(6px)' }], { duration: 1100, easing: 'ease-out' }).onfinish = () => s.remove();
+    }, 45);
+    anim.onfinish = () => { clearInterval(trail); p.hidden = true; };
+  }
+
+  function walkFriends() {
+    const g = el('walkers'); g.hidden = false;
+    const w = g.offsetWidth;
+    g.animate([{ transform: `translateX(${-w - 20}px)` }, { transform: `translateX(${innerWidth + 20}px)` }],
+      { duration: 11000, easing: 'linear' }).onfinish = () => { g.hidden = true; };
+  }
+
+  function peekFugly() {
+    const f = el('fugly'); f.hidden = false;
+    const w = f.offsetWidth;
+    f.animate([
+      { transform: `translateX(${w + 20}px) rotate(0deg)` },
+      { transform: `translateX(${w * 0.3}px) rotate(-14deg)`, offset: 0.15 },
+      { transform: `translateX(${w * 0.32}px) rotate(-10deg)`, offset: 0.5 },
+      { transform: `translateX(${w * 0.3}px) rotate(-16deg)`, offset: 0.85 },
+      { transform: `translateX(${w + 20}px) rotate(0deg)` }
+    ], { duration: 2400, easing: 'ease-in-out' }).onfinish = () => { f.hidden = true; };
+  }
+
+  // run fn once, when the top of that section has scrolled up to the middle of the screen
+  const once = (sel, fn) => {
+    const target = document.querySelector(sel); if (!target) return;
+    const check = () => {
+      if (target.getBoundingClientRect().top < innerHeight * 0.55) { removeEventListener('scroll', check); fn(); }
+    };
+    addEventListener('scroll', check, { passive: true });
+  };
+
+  setTimeout(flyPony, 2600);
+  once('#gallery', () => setTimeout(walkFriends, 800));
+  once('#reasonsSection', () => setTimeout(peekFugly, 600));
+  const fb = el('finalBtn'); if (fb) fb.addEventListener('click', () => setTimeout(flyPony, 900));
+};
+</script>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const norm = s => s.toLowerCase().replace(/\s+/g, '');
+  const KEY_STORE = 'for-you-key';
+  let meta, key, data;
+
+  /* floating hearts */
+  const hearts = $('#hearts');
+  for (let i = 0; i < 16; i++) {
+    const h = document.createElement('span');
+    h.textContent = ['♥','❤','♡'][i % 3];
+    h.style.left = Math.random() * 100 + '%';
+    h.style.fontSize = 12 + Math.random() * 22 + 'px';
+    h.style.animationDuration = 12 + Math.random() * 14 + 's';
+    h.style.animationDelay = -Math.random() * 20 + 's';
+    hearts.appendChild(h);
+  }
+
+  /* --- crypto (AES-256-CBC, key from PBKDF2-SHA256) --- */
+  async function deriveKey(pw) {
+    const base = await crypto.subtle.importKey('raw', enc.encode(norm(pw)), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(meta.salt), iterations: meta.iter, hash: 'SHA-256' },
+      base, { name: 'AES-CBC', length: 256 }, true, ['decrypt']);
+  }
+  async function fetchDecrypt(file) {
+    const r = await fetch('data/' + file + '?v=' + meta.v);
+    if (!r.ok) throw new Error('missing ' + file);
+    const buf = new Uint8Array(await r.arrayBuffer());
+    return crypto.subtle.decrypt({ name: 'AES-CBC', iv: buf.slice(0, 16) }, key, buf.slice(16));
+  }
+  async function tryOpen() {
+    const json = JSON.parse(dec.decode(await fetchDecrypt('content.bin')));
+    if (json.check !== 'ok') throw new Error('bad');
+    return json;
+  }
+
+  async function init() {
+    try { meta = await (await fetch('data/meta.json?t=' + Date.now())).json(); }
+    catch { $('#err').textContent = 'Nothing here yet — run build.ps1 first.'; return; }
+    if (meta.hint) $('#hint').textContent = 'hint: ' + meta.hint;
+    const saved = localStorage.getItem(KEY_STORE);
+    if (saved) {
+      try {
+        const s = JSON.parse(saved);
+        if (s.v === meta.salt) {
+          key = await crypto.subtle.importKey('raw', b64(s.k), { name: 'AES-CBC' }, true, ['decrypt']);
+          data = await tryOpen();
+          return reveal(true);
+        }
+      } catch { localStorage.removeItem(KEY_STORE); }
+    }
+  }
+
+  $('#lockForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const pw = $('#pw').value;
+    if (!pw.trim() || !meta) return;
+    const btn = $('#openBtn');
+    btn.disabled = true; btn.textContent = '…'; $('#err').textContent = '';
+    try {
+      key = await deriveKey(pw);
+      data = await tryOpen();
+      if ($('#remember').checked) {
+        const raw = new Uint8Array(await crypto.subtle.exportKey('raw', key));
+        localStorage.setItem(KEY_STORE, JSON.stringify({ v: meta.salt, k: btoa(String.fromCharCode(...raw)) }));
+      }
+      reveal(false);
+    } catch {
+      $('#err').textContent = 'Not quite, my love — try again ♥';
+      $('#pwBox').classList.remove('shake'); void $('#pwBox').offsetWidth; $('#pwBox').classList.add('shake');
+      btn.disabled = false; btn.textContent = 'Open';
+    }
+  });
+
+  /* --- render the decrypted content --- */
+  function reveal(instant) {
+    const d = data;
+    document.title = d.tabTitle || document.title;
+    $('#heroEyebrow').textContent = d.eyebrow || '';
+    $('#headline').innerHTML = esc(d.headline).replace(/\*(.+?)\*/g, '<em>$1</em>');
+    $('#herName').textContent = d.herName ? 'my ' + d.herName : '';
+    if (d.herNameLine) $('#herName').textContent = d.herNameLine;
+    $('#opening').textContent = d.opening || '';
+    $('#galleryTitle').textContent = d.galleryTitle || 'Our story in pictures';
+    $('#letterTitle').textContent = d.letterTitle || 'From my heart';
+    $('#reasonsTitle').textContent = d.reasonsTitle || 'Reasons I love you';
+    $('#finalBig').innerHTML = esc(d.finalMessage).replace(/\*(.+?)\*/g, '<em style="color:var(--rose)">$1</em>');
+    $('#finalAfter').textContent = d.finalAfter || '';
+    $('#footer').textContent = d.footer || '';
+
+    // letter
+    const L = $('#letter');
+    (d.letter || '').split(/\n\s*\n/).forEach(p => { const el = document.createElement('p'); el.textContent = p.trim(); L.appendChild(el); });
+    const sign = document.createElement('div'); sign.className = 'sign'; sign.textContent = d.signOff || ''; L.appendChild(sign);
+    if (!d.letter) $('#letterSection').remove();
+
+    startCounter(d.togetherSince);
+    buildGallery(d.photos || []);
+    setupReasons(d.reasons || []);
+    setupMusic(d.songs || (d.song ? [{ file: d.song }] : []));
+
+    $('#app').hidden = false;
+    const lock = $('#lock');
+    if (instant) lock.remove(); else { lock.classList.add('gone'); setTimeout(() => lock.remove(), 1000); burst(innerWidth / 2, innerHeight / 2, 40); }
+    observeReveals();
+    if (window.startCameos) window.startCameos();
+  }
+  const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function startCounter(since) {
+    if (!since) { $('#counter').remove(); return; }
+    const start = new Date(since + 'T00:00:00');
+    $('#since').textContent = 'since ' + start.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });
+    const tick = () => {
+      let s = Math.max(0, Math.floor((Date.now() - start) / 1000));
+      $('#cD').textContent = Math.floor(s / 86400); s %= 86400;
+      $('#cH').textContent = Math.floor(s / 3600); s %= 3600;
+      $('#cM').textContent = Math.floor(s / 60);
+      $('#cS').textContent = s % 60;
+    };
+    tick(); setInterval(tick, 1000);
+  }
+
+  /* gallery: each photo is its own encrypted file, decrypted in the browser */
+  const urls = [];
+  function buildGallery(photos) {
+    if (!photos.length) { $('#photosSection').remove(); return; }
+    const G = $('#gallery');
+    const figs = photos.map((p, i) => {
+      const f = document.createElement('figure');
+      f.className = 'polaroid reveal';
+      f.style.transform = `rotate(${(Math.random() * 6 - 3).toFixed(1)}deg)`;
+      f.innerHTML = '<div class="ph"></div>';
+      if (p.caption) { const c = document.createElement('figcaption'); c.textContent = p.caption; f.appendChild(c); }
+      f.addEventListener('click', () => urls[i] && openLb(i));
+      G.appendChild(f);
+      return f;
+    });
+    let next = 0;
+    const worker = async () => {
+      while (next < photos.length) {
+        const i = next++;
+        try {
+          const blob = new Blob([await fetchDecrypt(photos[i].file)], { type: 'image/jpeg' });
+          urls[i] = URL.createObjectURL(blob);
+          const img = new Image(); img.alt = photos[i].caption || '';
+          img.onload = () => figs[i].querySelector('.ph').replaceWith(img);
+          img.src = urls[i];
+        } catch (e) { console.warn(e); }
+      }
+    };
+    for (let w = 0; w < 4; w++) worker();
+    window.__photos = photos;
+  }
+  let lbI = 0;
+  const lb = $('#lb');
+  function openLb(i) {
+    lbI = i; lb.querySelector('img').src = urls[i];
+    lb.querySelector('.cap').textContent = window.__photos[i].caption || '';
+    lb.classList.add('open');
+  }
+  const step = d => { const n = window.__photos.length; let i = lbI; do { i = (i + d + n) % n; } while (!urls[i] && i !== lbI); openLb(i); };
+  lb.querySelector('.x').onclick = () => lb.classList.remove('open');
+  lb.querySelector('.prev').onclick = e => { e.stopPropagation(); step(-1); };
+  lb.querySelector('.next').onclick = e => { e.stopPropagation(); step(1); };
+  lb.addEventListener('click', e => { if (e.target === lb) lb.classList.remove('open'); });
+  addEventListener('keydown', e => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') lb.classList.remove('open');
+    if (e.key === 'ArrowLeft') step(-1);
+    if (e.key === 'ArrowRight') step(1);
+  });
+  let tx = null;
+  lb.addEventListener('touchstart', e => tx = e.touches[0].clientX, { passive: true });
+  lb.addEventListener('touchend', e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); tx = null; });
+
+  /* reasons jar: shuffled, no repeats until all are shown */
+  function setupReasons(list) {
+    if (!list.length) { $('#reasonsSection').remove(); return; }
+    let order = [], shown = 0;
+    $('#reasonBtn').onclick = e => {
+      if (!order.length) order = list.map((_, i) => i).sort(() => Math.random() - .5);
+      const r = $('#reason');
+      r.textContent = list[order.pop()];
+      r.classList.remove('pop'); void r.offsetWidth; r.classList.add('pop');
+      shown++;
+      $('#reasonNum').textContent = shown <= list.length ? `reason ${shown} of ${list.length} (and counting)` : 'and I could go on forever…';
+      $('#reasonBtn').textContent = 'Another one';
+      burst(e.clientX, e.clientY, 8);
+    };
+  }
+
+  /* finale */
+  $('#finalBtn').addEventListener('click', e => {
+    e.currentTarget.style.display = 'none';
+    $('#finalBig').classList.add('show'); $('#finalAfter').classList.add('show');
+    for (let k = 0; k < 6; k++) setTimeout(() => burst(Math.random() * innerWidth, Math.random() * innerHeight * .7, 22), k * 350);
+  });
+
+  function burst(x, y, n) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement('span');
+      s.className = 'burst'; s.textContent = ['❤','💕','💖','♥','✨'][i % 5];
+      s.style.left = x + 'px'; s.style.top = y + 'px';
+      document.body.appendChild(s);
+      const a = Math.random() * Math.PI * 2, dist = 80 + Math.random() * 220;
+      s.animate([{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 1 },
+                 { transform: `translate(calc(-50% + ${Math.cos(a) * dist}px), calc(-50% + ${Math.sin(a) * dist + 120}px)) scale(1.2) rotate(${Math.random() * 90 - 45}deg)`, opacity: 0 }],
+                { duration: 1400 + Math.random() * 900, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => s.remove();
+    }
+  }
+
+  /* playlist: songs play one after another, then start over */
+  function setupMusic(songs) {
+    if (!songs || !songs.length) return;
+    const audio = new Audio();
+    const b = $('#music'); b.style.display = 'block';
+    const cache = {};
+    let i = 0;
+    const load = async n => cache[n] || (cache[n] = fetchDecrypt(songs[n].file)
+      .then(buf => URL.createObjectURL(new Blob([buf], { type: songs[n].type || 'audio/mpeg' }))));
+    const playIdx = async n => {
+      i = n;
+      try {
+        audio.src = await load(n);
+        await audio.play();
+      } catch (e) { console.warn(e); }
+      if (songs.length > 1) load((n + 1) % songs.length).catch(() => {}); // get the next one ready
+    };
+    audio.onended = () => playIdx((i + 1) % songs.length);
+    const sync = () => b.classList.toggle('on', !audio.paused);
+    audio.onplay = audio.onpause = sync;
+    b.onclick = () => { if (!audio.src) playIdx(0); else if (audio.paused) audio.play(); else audio.pause(); };
+    playIdx(0);
+  }
+
+  function observeReveals() {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
